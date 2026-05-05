@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Enchantment Decoder — What Did They Just Say?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a25;
+    --border: rgba(255,255,255,0.06);
+    --orange: #ff6b2b;
+    --orange-glow: rgba(255,107,43,0.15);
+    --blue: #4f9eff;
+    --green: #3dd68c;
+    --purple: #a78bfa;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --card-hover: rgba(255,107,43,0.04);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(255,107,43,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 80px 24px 60px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 28px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 6vw, 68px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--orange), #ff9e63);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 560px;
+    margin: 0 auto 40px;
+  }
+
+  /* ─── INCITING INCIDENT ─── */
+  .incident {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto 80px;
+    padding: 0 24px;
+  }
+
+  .quote-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 16px 16px 0;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quote-block::before {
+    content: '"';
+    position: absolute;
+    top: -20px;
+    left: 20px;
+    font-size: 120px;
+    color: var(--orange);
+    opacity: 0.08;
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+
+  .quote-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+
+  .quote-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .highlight {
+    background: rgba(255, 107, 43, 0.12);
+    color: var(--orange);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* ─── TRANSLATION ─── */
+  .translation-section {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto 80px;
+    padding: 0 24px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .translation-box {
+    background: linear-gradient(135deg, rgba(61,214,140,0.05), rgba(79,158,255,0.05));
+    border: 1px solid rgba(61,214,140,0.15);
+    border-radius: 16px;
+    padding: 32px;
+  }
+
+  .translation-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 14px;
+  }
+
+  .translation-text {
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .translation-text strong {
+    color: var(--blue);
+  }
+
+  /* ─── GLOSSARY ─── */
+  .glossary {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto 80px;
+    padding: 0 24px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    cursor: default;
+  }
+
+  .card:hover {
+    border-color: rgba(255,107,43,0.2);
+    background: var(--card-hover);
+    transform: translateY(-2px);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .service-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .card-header { flex: 1; }
+
+  .service-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--orange);
+    margin-bottom: 3px;
+  }
+
+  .service-aka {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .card-body {
+    font-size: 14px;
+    color: #a0a0b8;
+    line-height: 1.6;
+  }
+
+  .card-body strong {
+    color: var(--text);
+  }
+
+  .jargon-tag {
+    display: inline-block;
+    margin-top: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--purple);
+  }
+
+  /* ─── PIPELINE DIAGRAM ─── */
+  .pipeline {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto 80px;
+    padding: 0 24px;
+  }
+
+  .pipeline-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    overflow-x: auto;
+  }
+
+  .pipeline-track {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: 600px;
+  }
+
+  .pipe-node {
+    flex: 1;
+    text-align: center;
+    padding: 16px 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color 0.2s;
+    min-width: 90px;
+  }
+
+  .pipe-node:hover { border-color: rgba(255,107,43,0.3); }
+
+  .pipe-node .icon { font-size: 24px; margin-bottom: 6px; }
+  .pipe-node .label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .pipe-node .name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--orange);
+    font-weight: 600;
+  }
+
+  .pipe-arrow {
+    padding: 0 4px;
+    color: var(--muted);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .pipeline-caption {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ─── ENCODER TOOL ─── */
+  .encoder {
+    position: relative;
+    z-index: 1;
+    max-width: 820px;
+    margin: 0 auto 80px;
+    padding: 0 24px;
+  }
+
+  .encoder-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+  }
+
+  .encoder-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .encoder-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .phrase-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .phrase-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .phrase-left, .phrase-right {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .phrase-left {
+    background: rgba(255,107,43,0.06);
+    border: 1px solid rgba(255,107,43,0.12);
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--orange);
+    font-size: 13px;
+  }
+
+  .phrase-right {
+    background: rgba(61,214,140,0.05);
+    border: 1px solid rgba(61,214,140,0.12);
+    color: var(--green);
+    font-size: 13px;
+  }
+
+  .phrase-arrow {
+    color: var(--muted);
+    font-size: 16px;
+    text-align: center;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 40px 24px 60px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  footer a { color: var(--orange); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .incident, .translation-section, .glossary, .pipeline, .encoder {
+    animation: fadeIn 0.6s ease both;
+  }
+
+  .incident { animation-delay: 0.1s; }
+  .translation-section { animation-delay: 0.2s; }
+  .glossary { animation-delay: 0.3s; }
+  .pipeline { animation-delay: 0.35s; }
+  .encoder { animation-delay: 0.4s; }
+
+  @media (max-width: 600px) {
+    .cards { grid-template-columns: 1fr; }
+    .phrase-row {
+      grid-template-columns: 1fr;
+    }
+    .phrase-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🧞 AWS Enchantment Decoded</div>
+  <h1>What Did the<br><span>AWS Person</span> Just Say?</h1>
+  <p class="subtitle">A plain-English decoder for people who've been traumatized by a data engineer at a party.</p>
+</header>
+
+<!-- THE INCITING INCIDENT -->
+<section class="incident">
+  <div class="quote-block">
+    <div class="quote-label">Overheard in the Wild</div>
+    <p class="quote-text">
+      "Yeah, we're just gonna <span class="highlight">firehose</span> those logs through
+      <span class="highlight">EventBridge</span> over to <span class="highlight">Kinesis</span>,
+      and then we're gonna use <span class="highlight">S3</span>, <span class="highlight">Athena</span>,
+      <span class="highlight">Glue</span>, and then query it all."
+    </p>
+  </div>
+</section>
+
+<!-- TRANSLATION -->
+<section class="translation-section">
+  <div class="section-title">Plain English Translation</div>
+  <div class="translation-box">
+    <div class="translation-label">What They Actually Mean</div>
+    <p class="translation-text">
+      "We're going to <strong>dump all our log files into a big pipe</strong> that automatically
+      sends them to <strong>a message router</strong>, which drops everything into
+      <strong>a giant, cheap file cabinet in the cloud</strong>. Then we'll use
+      <strong>a robot janitor</strong> to clean and organize the data, and finally
+      run <strong>regular SQL queries</strong> against it like it's a normal database.
+      It's basically Excel, but it costs $4,000/month and requires four AWS certifications to understand."
+    </p>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section class="glossary">
+  <div class="section-title">Service Glossary</div>
+  <div class="cards">
+
+    <div class="card">
+      <div class="card-top">
+        <div class="service-icon" style="background: rgba(255,107,43,0.1);">🔥</div>
+        <div class="card-header">
+          <div class="service-name">Kinesis Firehose</div>
+          <div class="service-aka">Also: "fire hose the logs"</div>
+        </div>
+      </div>
+      <div class="card-body">
+        A <strong>streaming pipe</strong> that takes a continuous flow of data (logs, events, clicks)
+        and automatically delivers it somewhere — like S3, Redshift, or OpenSearch —
+        without you having to write any code to move the data yourself.
+        <br>
+        <span class="jargon-tag">jargon level: medium 🟡</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="service-icon" style="background: rgba(167,139,250,0.1);">🌉</div>
+        <div class="card-header">
+          <div class="service-name">EventBridge</div>
+          <div class="service-aka">Also: "the event bus"</div>
+        </div>
+      </div>
+      <div class="card-body">
+        A <strong>message router</strong>. Something happens (a user logs in, a file uploads,
+        a payment fails) → EventBridge sees the event → routes it to the right destination.
+        Think of it as a very sophisticated "if this, then that" for cloud services.
+        <br>
+        <span class="jargon-tag">jargon level: high 🔴</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="service-icon" style="background: rgba(79,158,255,0.1);">🪣</div>
+        <div class="card-header">
+          <div class="service-name">S3 (Simple Storage Service)</div>
+          <div class="service-aka">Also: "a bucket", "object storage"</div>
+        </div>
+      </div>
+      <div class="card-body">
+        Basically a <strong>giant hard drive in the sky</strong> where you can throw any file.
+        PDFs, JSON logs, videos, CSVs — it doesn't care. Incredibly cheap, virtually infinite,
+        and the backbone of about 80% of AWS architectures. If AWS were a body, S3 is the colon.
+        <br>
+        <span class="jargon-tag">jargon level: low 🟢</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="service-icon" style="background: rgba(61,214,140,0.1);">🦉</div>
+        <div class="card-header">
+          <div class="service-name">Athena</div>
+          <div class="service-aka">Also: "serverless SQL on S3"</div>
+        </div>
+      </div>
+      <div class="card-body">
+        Lets you run <strong>SQL queries directly against files sitting in S3</strong> —
+        no database server needed. You point it at a folder of JSON/CSV/Parquet files
+        and it magically lets you write <code style="color:var(--purple)">SELECT * FROM logs WHERE...</code>.
+        You pay per query. It's genuinely cool.
+        <br>
+        <span class="jargon-tag">jargon level: medium 🟡</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="service-icon" style="background: rgba(255,200,50,0.1);">🧹</div>
+        <div class="card-header">
+          <div class="service-name">AWS Glue</div>
+          <div class="service-aka">Also: "the ETL robot", "the crawler"</div>
+        </div>
+      </div>
+      <div class="card-body">
+        A <strong>data janitor service</strong>. It crawls your S3 files, figures out
+        what shape the data is (columns, types, schema), catalogs it, and can run
+        ETL jobs to transform messy raw data into clean, query-ready formats.
+        Without Glue, Athena would just be staring at incomprehensible JSON.
+        <br>
+        <span class="jargon-tag">jargon level: very high 🔴</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-top">
+        <div class="service-icon" style="background: rgba(255,107,43,0.1);">🏗️</div>
+        <div class="card-header">
+          <div class="service-name">The Whole Stack Together</div>
+          <div class="service-aka">The "Modern Data Lake" Pattern</div>
+        </div>
+      </div>
+      <div class="card-body">
+        This combo — Firehose + EventBridge + S3 + Glue + Athena — is called a
+        <strong>"data lake architecture"</strong>. It's genuinely powerful for analyzing
+        massive amounts of log/event data cheaply. But it does sound completely unhinged
+        when you say it out loud at a party.
+        <br>
+        <span class="jargon-tag">🏆 peak AWS energy</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PIPELINE DIAGRAM -->
+<section class="pipeline">
+  <div class="section-title">The Actual Data Flow</div>
+  <div class="pipeline-visual">
+    <div class="pipeline-track">
+      <div class="pipe-node">
+        <div class="icon">📱</div>
+        <div class="label">Source</div>
+        <div class="name">Your App</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="icon">🔥</div>
+        <div class="label">Stream</div>
+        <div class="name">Firehose</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="icon">🌉</div>
+        <div class="label">Route</div>
+        <div class="name">EventBridge</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="icon">🪣</div>
+        <div class="label">Store</div>
+        <div class="name">S3</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="icon">🧹</div>
+        <div class="label">Catalog</div>
+        <div class="name">Glue</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="icon">🔍</div>
+        <div class="label">Query</div>
+        <div class="name">Athena</div>
+      </div>
+    </div>
+    <p class="pipeline-caption">
+      What AWS calls "a modern serverless data lake pipeline" •
+      What normal people call "dumping logs somewhere and being able to search them"
+    </p>
+  </div>
+</section>
+
+<!-- PHRASE DECODER -->
+<section class="encoder">
+  <div class="encoder-box">
+    <div class="encoder-title">AWS → English Phrase Decoder</div>
+    <div class="encoder-sub">For when you're nodding along in a meeting and have no idea what's happening.</div>
+
+    <div class="phrase-grid">
+      <div class="phrase-row">
+        <div class="phrase-left">"We'll just firehose that data"</div>
+        <div class="phrase-arrow">→</div>
+        <div class="phrase-right">"We'll stream it continuously to a destination without writing much code"</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-left">"Put it in a bucket"</div>
+        <div class="phrase-arrow">→</div>
+        <div class="phrase-right">"Save it to S3 (cloud file storage)"</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-left">"Run it through Glue"</div>
+        <div class="phrase-arrow">→</div>
+        <div class="phrase-right">"Have a robot clean and organize the data schema"</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-left">"Query it with Athena"</div>
+        <div class="phrase-arrow">→</div>
+        <div class="phrase-right">"Run SQL against flat files as if they were a database"</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-left">"Route it through EventBridge"</div>
+        <div class="phrase-arrow">→</div>
+        <div class="phrase-right">"Use a message bus to trigger different actions based on event type"</div>
+      </div>
+      <div class="phrase-row">
+        <div class="phrase-left">"It's serverless"</div>
+        <div class="phrase-arrow">→</div>
+        <div class="phrase-right">"There are servers, but they're Amazon's problem now"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built by <a href="https://jellyjelly.com">JellyGenie</a> · Because someone had to decode this</p>
+  <p style="margin-top: 8px; color: #444;">All AWS services mentioned are real and genuinely useful. They just sound like a fever dream.</p>
+</footer>
+
+</body>
+</html>
